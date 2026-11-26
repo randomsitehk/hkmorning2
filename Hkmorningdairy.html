@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#FFFCF6" />
+  <title>香港帶遮日記 · HK Kasa Diary</title>
+
+  <!-- Google Fonts: Huninn -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Huninn&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    :root {
+      --washi: #FFFCF6;
+      --ink: #3E3A39;
+      --coral: #F2A497;
+      --yamabuki: #F6D27A;
+      --aqua: #A8D3E6;
+      --wakatake: #B9DAA5;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background-color: var(--washi);
+      color: var(--ink);
+      font-family: 'Huninn', -apple-system, BlinkMacSystemFont, "PingFang HK", "Microsoft JhengHei", sans-serif;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Washi paper subtle dot pattern (flat solid color only, no gradients) */
+    body {
+      background-image: radial-gradient(#3E3A3918 1.5px, transparent 1.5px);
+      background-size: 20px 20px;
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    /* Picture-book flat cards with 3px ink border & hard 4px offset shadow */
+    .ehon-card {
+      background-color: var(--washi);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .ehon-coral {
+      background-color: var(--coral);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .ehon-yamabuki {
+      background-color: var(--yamabuki);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .ehon-aqua {
+      background-color: var(--aqua);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .ehon-wakatake {
+      background-color: var(--wakatake);
+      border: 3px solid var(--ink);
+      border-radius: 26px;
+      box-shadow: 4px 4px 0 var(--ink);
+    }
+
+    .ehon-pill {
+      border: 2.5px solid var(--ink);
+      border-radius: 9999px;
+    }
+
+    /* Tactile picture-book button (minimum 46px touch target & 16px+ font) */
+    .ehon-btn {
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 3px 3px 0 var(--ink);
+      font-size: 16px;
+      min-height: 46px;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ehon-btn:active {
+      transform: translate(3px, 3px);
+      box-shadow: 0 0 0 var(--ink);
+    }
+
+    @keyframes gentleBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .bob-anim {
+      animation: gentleBob 2.8s ease-in-out infinite;
+    }
+
+    @keyframes cardWobble {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(0.97) rotate(-1.8deg); }
+      55% { transform: scale(1.02) rotate(1.8deg); }
+      80% { transform: scale(0.99) rotate(-0.8deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .wobble-anim {
+      animation: cardWobble 0.38s ease-out;
+    }
+  </style>
+</head>
+<body>
+  <main class="w-full max-w-[460px] mx-auto px-4 flex flex-col gap-5">
+
+    <!-- 1. COMPACT HEADER BAR -->
+    <header class="flex items-center justify-between gap-2 pt-1">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-[#F6D27A] border-[3px] border-[#3E3A39] flex items-center justify-center shrink-0">
+          <!-- Mini Brand Umbrella SVG -->
+          <svg viewBox="0 0 48 48" class="w-7 h-7" fill="none">
+            <path d="M24 7V11" stroke="#3E3A39" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M8 25C8 16.2 15.2 9 24 9C32.8 9 40 16.2 40 25H8Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M24 25V36.5C24 39 22 41 19.5 41C17 41 15 39 15 36.5" stroke="#3E3A39" stroke-width="3.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-[22px] leading-tight text-[#3E3A39] truncate">香港帶遮日記</h1>
+          <span id="header-date" class="inline-block mt-0.5 text-[13px] bg-[#FFFCF6] border-2 border-[#3E3A39] rounded-full px-2.5">
+            11月27日 · 週五
+          </span>
+        </div>
+      </div>
+
+      <button id="refresh-btn" onclick="refreshAll()" aria-label="刷新"
+        class="ehon-btn bg-[#FFFCF6] px-3.5 py-2 flex items-center gap-1.5 text-[#3E3A39] shrink-0">
+        <svg id="refresh-svg" viewBox="0 0 24 24" class="w-5 h-5 transition-transform duration-500" fill="none">
+          <path d="M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" stroke="#3E3A39" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>刷新</span>
+      </button>
+    </header>
+
+    <!-- 2. HERO UMBRELLA DECISION CARD (DIRECT & PROMINENT) -->
+    <section id="umbrella-card" class="ehon-aqua p-5">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="ehon-pill bg-[#FFFCF6] px-3 py-0.5 text-[14px]">今日帶遮提示</span>
+        <span id="sync-badge" class="text-[13px] bg-[#FFFCF6] border-2 border-[#3E3A39] rounded-full px-2.5 py-0.5">
+          更新中
+        </span>
+      </div>
+
+      <!-- Large Direct Umbrella Verdict + Custom SVG Illustration -->
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex-1 min-w-0">
+          <h2 id="umbrella-title" class="text-[28px] leading-tight text-[#3E3A39]">
+            睇緊天色⋯
+          </h2>
+          <p id="umbrella-sub" class="text-[16px] text-[#3E3A39] mt-1.5">
+            天文台實時天氣
+          </p>
+
+          <!-- Compact Live Temp & Humidity Pills -->
+          <div class="flex flex-wrap items-center gap-2 mt-3">
+            <span id="stat-temp" class="ehon-pill bg-[#FFFCF6] px-3 py-1 text-[16px]">--°C</span>
+            <span id="stat-hum" class="ehon-pill bg-[#FFFCF6] px-3 py-1 text-[16px]">濕度 --%</span>
+          </div>
+        </div>
+
+        <div id="mascot-box" class="w-28 h-28 shrink-0 bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-[24px] p-1.5 flex items-center justify-center">
+          <!-- Populated with Open / Sun / Folded Umbrella SVG -->
+        </div>
+      </div>
+
+      <!-- Active HKO Rain/Typhoon Warning Pill (Hidden when none) -->
+      <div id="warning-pill" class="hidden mt-3.5 bg-[#F2A497] border-[3px] border-[#3E3A39] rounded-full px-3.5 py-1.5 text-[15px] text-center">
+        ⚠️ 天氣警告生效
+      </div>
+    </section>
+
+    <!-- 3. 7-DAY FORECAST WITH DIRECT UMBRELLA INDICATORS -->
+    <section class="ehon-card p-5">
+      <div class="flex items-center justify-between mb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#A8D3E6] border-[3px] border-[#3E3A39] flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+              <path d="M12 4V6M5 13C5 9.1 8.1 6 12 6C15.9 6 19 9.1 19 13H5Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2.5" stroke-linejoin="round"/>
+              <path d="M12 13V18.5C12 19.6 11.1 20.5 10 20.5" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h2 class="text-[20px] text-[#3E3A39]">未來七日帶遮表</h2>
+        </div>
+        <span class="text-[13px] bg-[#F6D27A] border-2 border-[#3E3A39] rounded-full px-2.5 py-0.5">天文台</span>
+      </div>
+
+      <div id="forecast-list" class="flex flex-col gap-2.5">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- 4. SYNCED HK MAIN NEWS -->
+    <section class="ehon-card p-5">
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#F2A497] border-[3px] border-[#3E3A39] flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+              <rect x="4" y="4" width="16" height="16" rx="3" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.5"/>
+              <path d="M8 9H16M8 13H16M8 17H12" stroke="#3E3A39" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <h2 class="text-[20px] text-[#3E3A39]">香港焦點新聞</h2>
+        </div>
+        <span id="news-time-tag" class="text-[13px] bg-[#A8D3E6] border-2 border-[#3E3A39] rounded-full px-2.5 py-0.5">
+          RTHK
+        </span>
+      </div>
+
+      <div id="news-list" class="flex flex-col gap-2.5">
+        <div class="bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-2xl p-4 text-center text-[16px]">
+          同步緊新聞⋯
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. INTERNATIONAL TRAVEL RANDOM DRAWER -->
+    <section class="ehon-wakatake p-5">
+      <div class="flex items-center justify-between mb-3.5">
+        <div class="flex items-center gap-2">
+          <span class="w-8 h-8 rounded-xl bg-[#F6D27A] border-[3px] border-[#3E3A39] flex items-center justify-center">
+            <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+              <circle cx="12" cy="12" r="8.5" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.5"/>
+              <path d="M4 12H20M12 3.5C14.5 6.5 14.5 17.5 12 20.5M12 3.5C9.5 6.5 9.5 17.5 12 20.5" stroke="#3E3A39" stroke-width="2.2"/>
+            </svg>
+          </span>
+          <h2 class="text-[20px] text-[#3E3A39]">環遊世界抽籤</h2>
+        </div>
+        <span id="travel-flight" class="ehon-pill bg-[#FFFCF6] px-3 py-0.5 text-[13px]">直航約 4 小時</span>
+      </div>
+
+      <!-- Drawn Destination Card -->
+      <div id="travel-card" class="bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-[22px] p-4">
+        <div class="flex items-center gap-3.5">
+          <div id="travel-svg" class="w-24 h-24 shrink-0 rounded-2xl bg-[#A8D3E6]/35 border-[3px] border-[#3E3A39] p-1.5 flex items-center justify-center">
+            <!-- Custom Destination Landmark SVG -->
+          </div>
+          <div class="flex-1 min-w-0">
+            <h3 id="travel-title" class="text-[22px] leading-snug text-[#3E3A39] truncate">日本 · 京都</h3>
+            <p id="travel-intro" class="text-[15px] leading-snug text-[#3E3A39] mt-1">
+              漫步千年紅鳥居，食抹茶甜品慢活一日。
+            </p>
+            <span id="travel-pack" class="inline-block mt-2 text-[13px] bg-[#F6D27A] border-2 border-[#3E3A39] rounded-full px-2.5 py-0.5">
+              必帶：輕便摺遮
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Draw Destination Button -->
+      <button onclick="drawDestination(true)"
+        class="ehon-btn w-full mt-3.5 bg-[#F6D27A] py-3 px-4 flex items-center justify-center gap-2 text-[18px] text-[#3E3A39]">
+        <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+          <path d="M21 16V14L13 9V3.5C13 2.7 12.3 2 11.5 2C10.7 2 10 2.7 10 3.5V9L2 14V16L10 13.5V19L8 20.5V22L11.5 21L15 22V20.5L13 19V13.5L21 16Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+        <span>抽個旅行地</span>
+      </button>
+    </section>
+
+    <footer class="text-center text-[13px] text-[#3E3A39] pt-1">
+      香港帶遮日記 ☂️ 出門順順利利
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // 1. DATE HEADER (HKT)
+    // =========================================================================
+    function renderDateHeader() {
+      const now = new Date();
+      const days = ['日', '一', '二', '三', '四', '五', '六'];
+      const m = now.getMonth() + 1;
+      const d = now.getDate();
+      const w = days[now.getDay()];
+      document.getElementById('header-date').textContent = `${m}月${d}日 · 週${w}`;
+    }
+
+    // =========================================================================
+    // 2. PICTURE-BOOK FLAT SVG ILLUSTRATIONS (UMBRELLA, WEATHER & WORLD LANDMARKS)
+    // =========================================================================
+    function getHeroUmbrellaSVG(mode) {
+      if (mode === 'rain') {
+        // Large Open Coral Rain Umbrella with Raindrops
+        return `
+          <svg viewBox="0 0 110 110" class="w-full h-full bob-anim" fill="none">
+            <path d="M22 18C22 18 18 24 18 26.5C18 28.7 19.8 30.5 22 30.5C24.2 30.5 26 28.7 26 26.5C26 24 22 18 22 18Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.6"/>
+            <path d="M88 22C88 22 84 28 84 30.5C84 32.7 85.8 34.5 88 34.5C90.2 34.5 92 32.7 92 30.5C92 28 88 22 88 22Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.6"/>
+            <path d="M55 15V21" stroke="#3E3A39" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M16 56C16 34.5 33.5 19 55 19C76.5 19 94 34.5 94 56H16Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M36 56C36 36 44 19 55 19C66 19 74 36 74 56" stroke="#3E3A39" stroke-width="2.8"/>
+            <path d="M55 56V86C55 91.5 50.5 95 45.5 95C40.5 95 37 91.5 37 86.5" stroke="#3E3A39" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (mode === 'uv') {
+        // Open Yamabuki Sun/Rain Dual Umbrella + Smiling Sun
+        return `
+          <svg viewBox="0 0 110 110" class="w-full h-full bob-anim" fill="none">
+            <circle cx="84" cy="24" r="12" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/>
+            <path d="M84 6V9M84 39V42M66 24H69M99 24H102" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/>
+            <path d="M50 22V27" stroke="#3E3A39" stroke-width="3.4" stroke-linecap="round"/>
+            <path d="M14 58C14 38 30 25 50 25C70 25 86 38 86 58H14Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3.4" stroke-linejoin="round"/>
+            <path d="M50 58V87C50 92 46 95 41.5 95C37 95 34 92 34 87.5" stroke="#3E3A39" stroke-width="3.4" stroke-linecap="round"/>
+          </svg>`;
+      }
+      // Folded Umbrella + Happy Sun (No umbrella needed!)
+      return `
+        <svg viewBox="0 0 110 110" class="w-full h-full bob-anim" fill="none">
+          <circle cx="34" cy="34" r="15" fill="#F6D27A" stroke="#3E3A39" stroke-width="3.2"/>
+          <path d="M34 11V15M34 53V57M11 34H15M53 34H57M18 18L21 21M47 47L50 50M50 18L47 21M21 47L18 50" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/>
+          <!-- Neat Folded Umbrella -->
+          <g transform="rotate(24 72 60)">
+            <path d="M72 22V82C72 87 68 90 64 90C60 90 57 87 57 83" stroke="#3E3A39" stroke-width="3.2" stroke-linecap="round"/>
+            <path d="M72 28L62 66H82L72 28Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3.2" stroke-linejoin="round"/>
+            <path d="M65 54H79" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+          </g>
+        </svg>`;
+    }
+
+    function getMiniUmbrellaBadgeSVG(type) {
+      if (type === 'must') {
+        // Open Umbrella Mini Icon
+        return `
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none">
+            <path d="M12 3V5M4 13C4 8.6 7.6 5 12 5C16.4 5 20 8.6 20 13H4Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4" stroke-linejoin="round"/>
+            <path d="M12 13V18.5C12 19.9 10.9 21 9.5 21" stroke="#3E3A39" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if (type === 'uv') {
+        // Sun Umbrella Mini Icon
+        return `
+          <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none">
+            <circle cx="12" cy="12" r="5" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4"/>
+            <path d="M12 3V5M12 19V21M3 12H5M19 12H21" stroke="#3E3A39" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`;
+      }
+      // Folded Umbrella Mini Icon (No need)
+      return `
+        <svg viewBox="0 0 24 24" class="w-4 h-4 shrink-0" fill="none">
+          <path d="M12 4L8 16H16L12 4Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.2" stroke-linejoin="round"/>
+          <path d="M12 16V19.5C12 20.3 11.3 21 10.5 21" stroke="#3E3A39" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>`;
+    }
+
+    function getWeatherIconSVG(code) {
+      const c = Number(code);
+      if ([50, 51, 70, 71, 72, 73, 74, 75, 90, 91].includes(c)) {
+        return `
+          <svg viewBox="0 0 44 44" class="w-8 h-8 shrink-0" fill="none">
+            <circle cx="22" cy="22" r="9" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8"/>
+            <path d="M22 5V9M22 35V39M5 22H9M35 22H39M10 10L13 13M31 31L34 34M34 10L31 13M13 31L10 34" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/>
+          </svg>`;
+      }
+      if ([52, 53, 54, 76, 77].includes(c)) {
+        const drop = [53, 54].includes(c);
+        return `
+          <svg viewBox="0 0 44 44" class="w-8 h-8 shrink-0" fill="none">
+            <circle cx="29" cy="15" r="6.5" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.6"/>
+            <path d="M12 30H30C33.5 30 36 27.2 36 23.8C36 20.5 33.5 17.8 30.2 17.5C29 13.2 25 10 20.5 10C15 10 10.8 14.2 10.3 19.5C7.5 20.2 5.5 22.8 5.5 25.8C5.5 28.2 7.8 30 12 30Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.6" stroke-linejoin="round"/>
+            ${drop ? '<path d="M16 34L14 39M25 34L23 39" stroke="#3E3A39" stroke-width="2.8" stroke-linecap="round"/>' : ''}
+          </svg>`;
+      }
+      if ([62, 63, 64, 65].includes(c)) {
+        return `
+          <svg viewBox="0 0 44 44" class="w-8 h-8 shrink-0" fill="none">
+            <path d="M12 26H32C35.5 26 38 23.2 38 19.8C38 16.5 35.5 13.8 32.2 13.5C31 9.2 27 6 22.5 6C17 6 12.8 10.2 12.3 15.5C9.5 16.2 7.5 18.8 7.5 21.8C7.5 24.2 9.8 26 12 26Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.6" stroke-linejoin="round"/>
+            <path d="M15 30L12 37M22 30L19 37M29 30L26 37" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`;
+      }
+      return `
+        <svg viewBox="0 0 44 44" class="w-8 h-8 shrink-0" fill="none">
+          <path d="M12 31H32C35.5 31 38 28.2 38 24.8C38 21.5 35.5 18.8 32.2 18.5C31 14.2 27 11 22.5 11C17 11 12.8 15.2 12.3 20.5C9.5 21.2 7.5 23.8 7.5 26.8C7.5 29.2 9.8 31 12 31Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+        </svg>`;
+    }
+
+    function getWorldLandmarkSVG(art) {
+      const svgs = {
+        fuji: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <circle cx="72" cy="24" r="9" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
+            <path d="M12 74L42 28H54L84 74H12Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M35 39L42 28H54L61 39L54 43L48 38L42 43L35 39Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+          </svg>`,
+        torii: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M16 26C36 31 60 31 80 26L77 34C59 38 37 38 19 34L16 26Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="22" y="42" width="52" height="7" rx="2" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/>
+            <rect x="30" y="35" width="8" height="41" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
+            <rect x="58" y="35" width="8" height="41" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
+            <path d="M16 76H80" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        lantern: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M48 12V22" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+            <rect x="38" y="20" width="20" height="6" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8"/>
+            <rect x="28" y="26" width="40" height="42" rx="16" fill="#F2A497" stroke="#3E3A39" stroke-width="3"/>
+            <rect x="38" y="68" width="20" height="6" rx="2" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8"/>
+            <path d="M42 74V84M48 74V86M54 74V84" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>`,
+        palace: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M22 36Q48 22 74 36H22Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M16 52Q48 38 80 52H16Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="26" y="52" width="44" height="22" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/>
+            <rect x="42" y="58" width="12" height="16" fill="#F2A497" stroke="#3E3A39" stroke-width="2.6"/>
+          </svg>`,
+        temple: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M48 14L53 32H43L48 14Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M36 32H60L66 50H30L36 32Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="24" y="50" width="48" height="24" rx="4" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3"/>
+            <path d="M42 74V60C42 56.7 44.7 54 48 54C51.3 54 54 56.7 54 60V74" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8"/>
+          </svg>`,
+        merlion: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <rect x="22" y="26" width="10" height="44" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.8"/>
+            <rect x="43" y="26" width="10" height="44" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.8"/>
+            <rect x="64" y="26" width="10" height="44" rx="2" fill="#A8D3E6" stroke="#3E3A39" stroke-width="2.8"/>
+            <path d="M16 26C36 20 60 20 80 26L76 32H20L16 26Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M12 74Q30 69 48 74T84 74" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        bigben: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M48 12L58 30H38L48 12Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <rect x="36" y="30" width="24" height="46" fill="#F6D27A" stroke="#3E3A39" stroke-width="3"/>
+            <circle cx="48" cy="43" r="8" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.6"/>
+            <path d="M48 39V43H51" stroke="#3E3A39" stroke-width="2.4" stroke-linecap="round"/>
+          </svg>`,
+        eiffel: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M48 14L44 42H52L48 14Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M42 42L26 76H38L48 56L58 76H70L54 42H42Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M35 56H61" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        aurora: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M14 34Q34 18 54 32T84 24" stroke="#B9DAA5" stroke-width="7" stroke-linecap="round"/>
+            <path d="M14 34Q34 18 54 32T84 24" stroke="#3E3A39" stroke-width="2.6" stroke-linecap="round"/>
+            <path d="M16 74L38 46L52 62L66 44L82 74H16Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+        alps: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <circle cx="24" cy="24" r="8" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8"/>
+            <path d="M14 74L44 26L74 74H14Z" fill="#B9DAA5" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M46 74L64 42L84 74H46Z" fill="#A8D3E6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M37 38L44 26L51 38H37Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="2.4" stroke-linejoin="round"/>
+          </svg>`,
+        opera: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M16 64C16 44 28 32 42 32C40 46 42 56 46 64H16Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M42 64C42 40 56 26 70 26C66 42 68 54 74 64H42Z" fill="#FFFCF6" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M10 72Q28 67 48 72T86 72" stroke="#3E3A39" stroke-width="3" stroke-linecap="round"/>
+          </svg>`,
+        maple: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M48 18L55 34L70 30L62 46L74 54L54 58V76H42V58L22 54L34 46L26 30L41 34L48 18Z" fill="#F2A497" stroke="#3E3A39" stroke-width="3" stroke-linejoin="round"/>
+          </svg>`,
+        sagrada: `
+          <svg viewBox="0 0 96 96" class="w-full h-full" fill="none">
+            <path d="M26 74L32 24L38 74H26Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M42 74L48 16L54 74H42Z" fill="#F2A497" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+            <path d="M58 74L64 24L70 74H58Z" fill="#F6D27A" stroke="#3E3A39" stroke-width="2.8" stroke-linejoin="round"/>
+          </svg>`
+      };
+      return svgs[art] || svgs.torii;
+    }
+
+    // =========================================================================
+    // 3. LIVE HKO WEATHER & 7-DAY BRING-UMBRELLA TABLE
+    // =========================================================================
+    function classifyDayUmbrella(day) {
+      const iconNum = Number(day.icon);
+      const rainIcons = [53, 54, 62, 63, 64, 65];
+      const sunIcons = [50, 51, 90];
+      const mustBring = ['高', '中高', '中'].includes(day.psr) || rainIcons.includes(iconNum);
+      const sunShade = !mustBring && sunIcons.includes(iconNum) && Number(day.max) >= 28;
+
+      if (mustBring) {
+        return {
+          type: 'must',
+          label: '必帶',
+          bgClass: 'bg-[#F2A497]'
+        };
+      }
+      if (sunShade) {
+        return {
+          type: 'uv',
+          label: '防曬',
+          bgClass: 'bg-[#F6D27A]'
+        };
+      }
+      return {
+        type: 'none',
+        label: '唔使',
+        bgClass: 'bg-[#B9DAA5]'
+      };
+    }
+
+    function applyWeatherUI(data) {
+      const { temp, humidity, psr, maxRain, iconCodes, warnings, forecastText, days } = data;
+
+      document.getElementById('stat-temp').textContent = `${temp}°C`;
+      document.getElementById('stat-hum').textContent = `濕度 ${humidity}%`;
+
+      // Active Warnings Pill
+      const warnEl = document.getElementById('warning-pill');
+      if (warnings && warnings.length > 0) {
+        warnEl.textContent = `⚠️ ${warnings.join('・')}生效`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      // Hero Umbrella Verdict Card
+      const card = document.getElementById('umbrella-card');
+      const title = document.getElementById('umbrella-title');
+      const sub = document.getElementById('umbrella-sub');
+      const mascot = document.getElementById('mascot-box');
+
+      card.classList.remove('ehon-coral', 'ehon-yamabuki', 'ehon-aqua', 'ehon-wakatake');
+
+      const hasRainIcon = iconCodes.some(c => [53, 54, 62, 63, 64, 65].includes(c));
+      const hasRainWarn = warnings.some(w => /雨|雷暴|熱帶氣旋|風球/.test(w));
+      const mustBringToday = maxRain > 0 || hasRainIcon || hasRainWarn || ['高', '中高'].includes(psr);
+      const maybeRainToday = psr === '中' || /有雨|驟雨|微雨/.test(forecastText);
+      const hotSunnyToday = Number(temp) >= 28 && iconCodes.some(c => [50, 51, 90].includes(c));
+
+      if (mustBringToday) {
+        card.classList.add('ehon-coral');
+        title.textContent = '今日要帶遮！';
+        sub.textContent = '有雨・記得袋定把遮出門';
+        mascot.innerHTML = getHeroUmbrellaSVG('rain');
+      } else if (maybeRainToday) {
+        card.classList.add('ehon-aqua');
+        title.textContent = '帶把晴雨遮！';
+        sub.textContent = '天陰陰・袋定摺遮最穩陣';
+        mascot.innerHTML = getHeroUmbrellaSVG('rain');
+      } else if (hotSunnyToday) {
+        card.classList.add('ehon-yamabuki');
+        title.textContent = '帶把晴雨遮！';
+        sub.textContent = '陽光猛・遮太陽兼防驟雨';
+        mascot.innerHTML = getHeroUmbrellaSVG('uv');
+      } else {
+        card.classList.add('ehon-wakatake');
+        title.textContent = '今日唔使帶遮';
+        sub.textContent = '天色爽朗・兩手空空輕鬆行';
+        mascot.innerHTML = getHeroUmbrellaSVG('clear');
+      }
+
+      // 7-Day Forecast with Direct Umbrella Indicators
+      const listEl = document.getElementById('forecast-list');
+      listEl.innerHTML = days.slice(0, 7).map((d, idx) => {
+        const weekShort = d.week.replace('星期', '週');
+        const dayTitle = idx === 0 ? `今日 ${d.dateStr}` : `${weekShort} ${d.dateStr}`;
+        const badge = classifyDayUmbrella(d);
+
+        return `
+          <div class="flex items-center justify-between gap-2 bg-[#FFFCF6] border-[3px] border-[#3E3A39] rounded-2xl px-3 py-2">
+            <!-- Day + Date -->
+            <span class="text-[15px] w-[86px] shrink-0 text-[#3E3A39]">${dayTitle}</span>
+
+            <!-- Weather SVG + Min/Max Temp -->
+            <div class="flex items-center gap-1.5 min-w-0">
+              ${getWeatherIconSVG(d.icon)}
+              <span class="text-[16px] text-[#3E3A39] whitespace-nowrap">${d.min}°–${d.max}°</span>
+            </div>
+
+            <!-- Direct Bring-Umbrella Badge & Mini Umbrella SVG -->
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full border-2 border-[#3E3A39] text-[13px] shrink-0 ${badge.bgClass}">
+              ${getMiniUmbrellaBadgeSVG(badge.type)}
+              <span>${badge.label}</span>
+            </span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatHKODate(yyyymmdd, offsetDays) {
+      if (yyyymmdd && yyyymmdd.length === 8) {
+        const m = parseInt(yyyymmdd.slice(4, 6), 10);
+        const d = parseInt(yyyymmdd.slice(6, 8), 10);
+        return `${m}/${d}`;
+      }
+      const dt = new Date();
+      dt.setDate(dt.getDate() + offsetDays);
+      return `${dt.getMonth() + 1}/${dt.getDate()}`;
+    }
+
+    async function fetchWeather() {
+      const ts = Date.now();
+      const base = 'https://data.weather.gov.hk/weatherAPI/opendata/weather.php';
+      try {
+        const [rhrRes, fndRes, warnRes] = await Promise.all([
+          fetch(`${base}?dataType=rhrread&lang=tc&_=${ts}`),
+          fetch(`${base}?dataType=fnd&lang=tc&_=${ts}`),
+          fetch(`${base}?dataType=warnsum&lang=tc&_=${ts}`)
+        ]);
+
+        const rhr = await rhrRes.json();
+        const fnd = await fndRes.json();
+        const warn = await warnRes.json();
+
+        const hkoTemp = rhr.temperature?.data?.find(x => x.place === '香港天文台') || rhr.temperature?.data?.[0];
+        const temp = hkoTemp ? hkoTemp.value : 23;
+        const humidity = rhr.humidity?.data?.[0]?.value ?? 72;
+
+        let maxRain = 0;
+        (rhr.rainfall?.data || []).forEach(r => {
+          if (typeof r.max === 'number' && r.max > maxRain) maxRain = r.max;
+        });
+
+        const warnings = warn ? Object.values(warn).map(w => w.name || w.code).filter(Boolean) : [];
+        const rawDays = (fnd.weatherForecast || []).slice(0, 7);
+        const psr = rawDays[0]?.PSR || '低';
+        const forecastText = rawDays[0]?.forecastWeather || '';
+
+        const days = rawDays.map((d, i) => ({
+          week: d.week || '週一',
+          dateStr: formatHKODate(d.forecastDate, i),
+          icon: d.ForecastIcon || 51,
+          psr: d.PSR || '低',
+          min: d.forecastMintemp?.value ?? 19,
+          max: d.forecastMaxtemp?.value ?? 24
+        }));
+
+        applyWeatherUI({
+          temp,
+          humidity,
+          psr,
+          maxRain,
+          iconCodes: (rhr.icon || []).map(Number),
+          warnings,
+          forecastText,
+          days
+        });
+
+        const nowTime = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+        document.getElementById('sync-badge').textContent = `${nowTime} 更新`;
+      } catch (e) {
+        document.getElementById('sync-badge').textContent = '離線預報';
+        applyWeatherUI({
+          temp: 22,
+          humidity: 70,
+          psr: '低',
+          maxRain: 0,
+          iconCodes: [51],
+          warnings: [],
+          forecastText: '大致天晴',
+          days: [
+            { week: '星期五', dateStr: formatHKODate('', 0), icon: 51, psr: '低', min: 18, max: 23 },
+            { week: '星期六', dateStr: formatHKODate('', 1), icon: 50, psr: '低', min: 19, max: 24 },
+            { week: '星期日', dateStr: formatHKODate('', 2), icon: 52, psr: '低', min: 19, max: 24 },
+            { week: '星期一', dateStr: formatHKODate('', 3), icon: 60, psr: '中', min: 18, max: 22 },
+            { week: '星期二', dateStr: formatHKODate('', 4), icon: 53, psr: '中', min: 17, max: 21 },
+            { week: '星期三', dateStr: formatHKODate('', 5), icon: 51, psr: '低', min: 17, max: 22 },
+            { week: '星期四', dateStr: formatHKODate('', 6), icon: 50, psr: '低', min: 18, max: 23 }
+          ]
+        });
+      }
+    }
+
+    // =========================================================================
+    // 4. RELIABLE MULTI-FALLBACK RTHK HONG KONG MAIN NEWS SYNC
+    // =========================================================================
+    async function fetchNews() {
+      const listEl = document.getElementById('news-list');
+      const tagEl = document.getElementById('news-time-tag');
+      const ts = Date.now();
+      const rssLocal = 'https://rthk.hk/rthk/news/rss/c_expressnews_clocal.xml';
+      const rssInform = 'https://rthk.hk/rthk/news/rss/c_expressnews_cinform.xml';
+
+      let items = [];
+
+      // Tier 1: rss2json
+      for (const feed of [rssLocal, rssInform]) {
+        if (items.length > 0) break;
+        try {
+          const res = await fetch(`https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed)}&_=${ts}`);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.status === 'ok' && Array.isArray(json.items) && json.items.length > 0) {
+              items = json.items.slice(0, 5).map(i => ({
+                title: i.title.trim(),
+                link: i.link,
+                pubDate: i.pubDate
+              }));
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Tier 2: allorigins
+      if (items.length === 0) {
+        try {
+          const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(rssLocal + '?t=' + ts)}`);
+          if (res.ok) {
+            const json = await res.json();
+            if (json.contents) {
+              const doc = new DOMParser().parseFromString(json.contents, 'text/xml');
+              items = Array.from(doc.querySelectorAll('item')).slice(0, 5).map(el => ({
+                title: (el.querySelector('title')?.textContent || '').trim(),
+                link: (el.querySelector('link')?.textContent || 'https://news.rthk.hk/rthk/ch/latest-news.htm').trim(),
+                pubDate: (el.querySelector('pubDate')?.textContent || '').trim()
+              }));
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Tier 3: corsproxy.io
+      if (items.length === 0) {
+        try {
+          const res = await fetch(`https://corsproxy.io/?${encodeURIComponent(rssLocal)}`);
+          if (res.ok) {
+            const xmlText = await res.text();
+            const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+            items = Array.from(doc.querySelectorAll('item')).slice(0, 5).map(el => ({
+              title: (el.querySelector('title')?.textContent || '').trim(),
+              link: (el.querySelector('link')?.textContent || 'https://news.rthk.hk/rthk/ch/latest-news.htm').trim(),
+              pubDate: (el.querySelector('pubDate')?.textContent || '').trim()
+            }));
+          }
+        } catch (_) {}
+      }
+
+      if (items.length > 0) {
+        const nowStr = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+        tagEl.textContent = `${nowStr} 同步`;
+
+        listEl.innerHTML = items.map(news => {
+          let t = '即時';
+          if (news.pubDate) {
+            const parsed = new Date(news.pubDate.replace(/-/g, '/'));
+            if (!isNaN(parsed.getTime())) {
+              t = parsed.toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+            }
+          }
+          return `
+            <a href="${news.link}" target="_blank" rel="noopener noreferrer"
+               class="flex items-center gap-2.5 bg-[#FFFCF6] active:bg-[#F6D27A]/40 border-[3px] border-[#3E3A39] rounded-2xl px-3 py-2.5">
+              <span class="text-[12px] bg-[#A8D3E6] border-2 border-[#3E3A39] rounded-full px-2 py-0.5 shrink-0">
+                ${t}
+              </span>
+              <span class="text-[15px] text-[#3E3A39] truncate">
+                ${news.title}
+              </span>
+            </a>
+          `;
+        }).join('');
+      } else {
+        tagEl.textContent = '離線精選';
+        const offlineNews = [
+          { time: '即時', title: '天文台：本港今日天色大致良好，日間乾燥', link: 'https://www.hko.gov.hk/tc/' },
+          { time: '交通', title: '運輸署：各區主要幹道及過海隧道交通大致暢順', link: 'https://www.td.gov.hk/tc/home/index.html' },
+          { time: '要聞', title: '點擊前往香港電台即時新聞瀏覽最新本地焦點', link: 'https://news.rthk.hk/rthk/ch/latest-news.htm' }
+        ];
+        listEl.innerHTML = offlineNews.map(news => `
+          <a href="${news.link}" target="_blank" rel="noopener noreferrer"
+             class="flex items-center gap-2.5 bg-[#FFFCF6] active:bg-[#F6D27A]/40 border-[3px] border-[#3E3A39] rounded-2xl px-3 py-2.5">
+            <span class="text-[12px] bg-[#F6D27A] border-2 border-[#3E3A39] rounded-full px-2 py-0.5 shrink-0">
+              ${news.time}
+            </span>
+            <span class="text-[15px] text-[#3E3A39] truncate">
+              ${news.title}
+            </span>
+          </a>
+        `).join('');
+      }
+    }
+
+    // =========================================================================
+    // 5. INTERNATIONAL TRAVEL RANDOM DRAWER (16 ICONIC DESTINATIONS)
+    // =========================================================================
+    const WORLD_DESTINATIONS = [
+      { title: '日本 · 京都', flight: '直航約 4 小時', intro: '漫步千年紅鳥居，食抹茶甜品慢活一日。', pack: '必帶：輕便摺遮', art: 'torii' },
+      { title: '日本 · 東京', flight: '直航約 4 小時', intro: '遠眺富士山雪頂，行勻下北澤古著咖啡店。', pack: '必帶：晴雨摺遮', art: 'fuji' },
+      { title: '台灣 · 台北', flight: '直航約 1.5 小時', intro: '去九份放天燈祈福，夜晚掃盡夜市小食。', pack: '必帶：抗風摺遮', art: 'lantern' },
+      { title: '韓國 · 首爾', flight: '直航約 3.5 小時', intro: '著韓服行景福宮，再嘆返杯冰美式咖啡。', pack: '必帶：保濕潤唇膏', art: 'palace' },
+      { title: '泰國 · 曼谷', flight: '直航約 3 小時', intro: '坐船遊昭披耶河，食芒果糯米飯嘆泰式按摩。', pack: '必帶：防曬晴雨遮', art: 'temple' },
+      { title: '新加坡', flight: '直航約 4 小時', intro: '打卡濱海灣空中花園，食正宗海南雞飯。', pack: '必帶：輕巧晴雨遮', art: 'merlion' },
+      { title: '英國 · 倫敦', flight: '直航約 13 小時', intro: '泰晤士河畔聽大笨鐘，逛市集飲英式下午茶。', pack: '必帶：防風長遮', art: 'bigben' },
+      { title: '法國 · 巴黎', flight: '直航約 13 小時', intro: '鐵塔草地野餐曬太陽，食新鮮出爐牛角包。', pack: '必帶：輕便摺遮', art: 'eiffel' },
+      { title: '冰島 · 雷克雅未克', flight: '轉機約 16 小時', intro: '浸藍湖暖笠笠溫泉，夜晚追夢幻極光跳舞。', pack: '必帶：防風防水外套', art: 'aurora' },
+      { title: '瑞士 · 少女峰', flight: '轉機約 14 小時', intro: '坐全景觀景火車，穿梭雪山湖泊童話小鎮。', pack: '必帶：太陽眼鏡', art: 'alps' },
+      { title: '澳洲 · 悉尼', flight: '直航約 9 小時', intro: '吹海風睇歌劇院白帆，去邦代海灘曬太陽。', pack: '必帶：高倍防曬霜', art: 'opera' },
+      { title: '澳洲 · 墨爾本', flight: '直航約 9 小時', intro: '穿梭塗鴉藝術小巷，飲一杯世界級手沖咖啡。', pack: '必帶：隨身輕便摺遮', art: 'bigben' },
+      { title: '加拿大 · 溫哥華', flight: '直航約 12 小時', intro: '踩單車環繞史丹利公園，賞楓葉吹海風。', pack: '必帶：薄風褸同摺遮', art: 'maple' },
+      { title: '西班牙 · 巴塞隆拿', flight: '轉機約 15 小時', intro: '仰望高第奇幻聖家堂，海邊食西班牙海鮮飯。', pack: '必帶：遮陽帽', art: 'sagrada' },
+      { title: '日本 · 北海道', flight: '直航約 5 小時', intro: '小樽運河邊散步，食濃郁北海道牛乳雪糕。', pack: '必帶：保暖頸巾', art: 'fuji' },
+      { title: '泰國 · 清邁', flight: '直航約 3 小時', intro: '古城寺廟慢步聽風鈴，逛週末手作夜市。', pack: '必帶：防蚊貼同晴遮', art: 'temple' }
+    ];
+
+    let currentDestIdx = 0;
+
+    function drawDestination(animate = false) {
+      let nextIdx = currentDestIdx;
+      while (nextIdx === currentDestIdx && WORLD_DESTINATIONS.length > 1) {
+        nextIdx = Math.floor(Math.random() * WORLD_DESTINATIONS.length);
+      }
+      currentDestIdx = nextIdx;
+      const dest = WORLD_DESTINATIONS[currentDestIdx];
+
+      const card = document.getElementById('travel-card');
+      if (animate) {
+        card.classList.remove('wobble-anim');
+        void card.offsetWidth;
+        card.classList.add('wobble-anim');
+      }
+
+      document.getElementById('travel-flight').textContent = dest.flight;
+      document.getElementById('travel-title').textContent = dest.title;
+      document.getElementById('travel-intro').textContent = dest.intro;
+      document.getElementById('travel-pack').textContent = dest.pack;
+      document.getElementById('travel-svg').innerHTML = getWorldLandmarkSVG(dest.art);
+    }
+
+    // =========================================================================
+    // 6. GLOBAL REFRESH & INIT
+    // =========================================================================
+    async function refreshAll() {
+      const svg = document.getElementById('refresh-svg');
+      svg.style.transform = 'rotate(360deg)';
+      setTimeout(() => { svg.style.transform = 'rotate(0deg)'; }, 550);
+
+      renderDateHeader();
+      await Promise.all([fetchWeather(), fetchNews()]);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderDateHeader();
+      drawDestination(false);
+      fetchWeather();
+      fetchNews();
+    });
+  </script>
+</body>
+</html>
